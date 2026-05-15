@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GLOW COSMETICS | Premium Beauty</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="logo" id="logo-btn">GLOW</div>
+        <nav class="nav-auth">
+            <a id="login-nav">로그인</a>
+            <a id="signup-nav">회원가입</a>
+        </nav>
+    </header>
+
+    <main id="app-container">
+        <!-- Views will be injected here by app.js -->
+    </main>
+
+    <div id="mock-switcher">
+        <strong>🧪 Mock State</strong>
+        <select id="state-select">
+            <option value="guest">비로그인 (Guest)</option>
+            <option value="user_unqualified">일반 회원 (승급조건 미달)</option>
+            <option value="user_qualified">일반 회원 (승급조건 충족)</option>
+            <option value="partner">파트너 회원 (가입완료)</option>
+        </select>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
