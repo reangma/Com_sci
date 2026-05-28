@@ -15,6 +15,7 @@ let currentUser = {
     reviewCount: 0,
     isPartner: false,
     referralCode: '',
+    registeredReferral: '',
     commissions: []
 };
 
@@ -28,6 +29,7 @@ const mockStates = {
         totalSpent: 0,
         reviewCount: 0,
         isPartner: false,
+        registeredReferral: '',
         commissions: []
     },
     user_unqualified: {
@@ -39,6 +41,7 @@ const mockStates = {
         totalSpent: 45000,
         reviewCount: 1,
         isPartner: false,
+        registeredReferral: '',
         commissions: []
     },
     user_qualified: {
@@ -50,6 +53,7 @@ const mockStates = {
         totalSpent: 125000,
         reviewCount: 5,
         isPartner: false,
+        registeredReferral: 'GLOW_FRIEND_55',
         commissions: []
     },
     partner: {
@@ -62,6 +66,7 @@ const mockStates = {
         reviewCount: 12,
         isPartner: true,
         referralCode: 'GLOW_PRO_777',
+        registeredReferral: '',
         commissions: [
             { purchaser: '이민수', level: 1, amount: 500 },
             { purchaser: '김지현', level: 2, amount: 200 },
@@ -71,6 +76,8 @@ const mockStates = {
         ]
     }
 };
+
+let referralFromMypage = false;
 
 // State Switcher Logic
 stateSelect.addEventListener('change', (e) => {
@@ -274,6 +281,20 @@ function renderSignupForm() {
     `;
 }
 
+window.goToReferralPage = () => {
+    referralFromMypage = true;
+    navigate('referral');
+};
+
+window.handleReferralSkip = () => {
+    if (referralFromMypage) {
+        referralFromMypage = false;
+        navigate('mypage');
+    } else {
+        finalizeSignup();
+    }
+};
+
 function renderReferral() {
     appContainer.innerHTML = `
         <div class="auth-wrapper view">
@@ -281,10 +302,10 @@ function renderReferral() {
                 <h2>추천인 코드</h2>
                 <p style="margin-bottom: 2rem; font-size: 0.9rem; color: #666;">추천인 코드를 입력하고 혜택을 받으세요!</p>
                 <div class="form-group">
-                    <input type="text" placeholder="코드 입력">
+                    <input type="text" id="referral-input" placeholder="코드 입력">
                 </div>
                 <div class="referral-actions">
-                    <button class="btn btn-secondary" onclick="finalizeSignup()">건너뛰기</button>
+                    <button class="btn btn-secondary" onclick="handleReferralSkip()">${referralFromMypage ? '이전으로' : '건너뛰기'}</button>
                     <button class="btn btn-primary" onclick="checkReferral()">확인</button>
                 </div>
             </div>
@@ -293,10 +314,22 @@ function renderReferral() {
 }
 
 function checkReferral() {
-    const input = document.querySelector('.auth-card input').value;
+    const input = document.getElementById('referral-input').value.trim();
     if (input === 'GLOW123') {
         alert('코드가 확인되었습니다! 추천인 혜택이 적용됩니다.');
-        finalizeSignup();
+        currentUser.registeredReferral = input;
+        
+        const currentSelectedState = stateSelect.value;
+        if (mockStates[currentSelectedState]) {
+            mockStates[currentSelectedState].registeredReferral = input;
+        }
+
+        if (referralFromMypage) {
+            referralFromMypage = false;
+            navigate('mypage');
+        } else {
+            finalizeSignup();
+        }
     } else if (input === '') {
         alert('코드를 입력하시거나 건너뛰기를 눌러주세요.');
     } else {
@@ -348,7 +381,7 @@ function renderMyPage() {
             </div>
 
             <!-- 3. 파트너/추천 (Row 3) -->
-            <div style="margin-bottom: 1.5rem;">
+            <div style="margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem;">
                 ${currentUser.isPartner ? `
                     <div class="mypage-card" style="background: var(--primary-light); cursor: default; display: flex; justify-content: space-between; align-items: center; text-align: left;">
                         <div>
@@ -358,12 +391,33 @@ function renderMyPage() {
                         <p style="font-size: 0.8rem; color: #888;">코드를 공유하여 수익을 창출하세요!</p>
                     </div>
                 ` : `
-                    <div class="partner-banner" style="margin-top: 0;">
+                    <!-- 파트너 신청 배너 -->
+                    <div class="partner-banner" style="margin-top: 0; display: flex; justify-content: space-between; align-items: center;">
                         <div>
                             <h3>GLOW 파트너 신청</h3>
                             <p>승급 시 마일리지 적립 혜택을 드립니다.</p>
                         </div>
                         <button class="btn btn-primary" style="width: auto; padding: 1rem 2rem;" onclick="navigate('partner-apply')">파트너 신청하기</button>
+                    </div>
+                    
+                    <!-- 추천인 코드 카드 -->
+                    <div class="mypage-card" style="text-align: left; display: flex; justify-content: space-between; align-items: center;">
+                        ${currentUser.registeredReferral ? `
+                            <div>
+                                <h4 style="margin-bottom: 0.5rem; color: #888;">등록된 추천인</h4>
+                                <div class="value" style="font-size: 1.5rem; color: var(--primary); font-weight: 700; display: flex; align-items: center; gap: 10px; margin-top: 5px;">
+                                    <span>🎉 ${currentUser.registeredReferral}</span>
+                                    <span class="status-badge badge-success" style="font-size: 0.7rem; padding: 0.2rem 0.5rem; height: fit-content; margin-left: 10px;">혜택 적용 중</span>
+                                </div>
+                            </div>
+                            <p style="font-size: 0.85rem; color: #666; margin: 0;">추천인 등록 완료로 추가 적립 혜택이 상시 제공되고 있습니다.</p>
+                        ` : `
+                            <div>
+                                <h4 style="margin-bottom: 0.5rem; color: #888;">추천인 코드 등록</h4>
+                                <p style="font-size: 0.9rem; color: #666; margin: 0;">등록된 추천인이 없습니다. 추천인 코드를 입력하고 특별 혜택을 받아보세요!</p>
+                            </div>
+                            <button class="btn btn-primary" style="width: auto; padding: 0.8rem 1.5rem;" onclick="goToReferralPage()">추천인 코드 등록하기</button>
+                        `}
                     </div>
                 `}
             </div>
